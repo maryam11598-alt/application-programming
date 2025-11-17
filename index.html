@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product API Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Times New Roman', Times, serif, sans-serif;
+            line-height: 1.6;
+            padding: 20px;
+            background-color: #dd89b5;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+
+        h2 {
+            color: #444;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .input-group.vertical {
+            flex-direction: column;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+            min-width: 200px;
+            flex: 1;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 2px rgba(0,123,255,0.1);
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #ff0066;
+            color: rgb(255, 255, 255);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .record {
+            background: rgb(255, 255, 255);
+            padding: 15px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .record strong {
+            color: #333;
+        }
+
+        #allRecords, #singleRecord {
+            margin-top: 15px;
+            min-height: 50px;
+        }
+
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+            padding: 12px;
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+
+        .success {
+            color: #152357;
+            font-weight: bold;
+            padding: 12px;
+            background: #25b346;
+            border: 1px solid #c930c4;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+
+        .loading {
+            color: #0056b3;
+            font-style: arial;
+            padding: 10px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+            font-size: 13px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin-bottom: 0;
+            cursor: pointer;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            input[type="text"],
+            input[type="number"] {
+                min-width: auto;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1> Products Manager</h1>
+
+        <!-- Get All Records Section -->
+        <section class="section">
+            <h2>📋 Load All Products</h2>
+            <button id="loadAllBtn">Load All Products</button>
+            <div id="allRecords"></div>
+        </section>
+
+        <!-- Get Record by ID Section -->
+        <section class="section">
+            <h2>🔍 Search Product by ID</h2>
+            <div class="input-group">
+                <input type="number" id="recordId" placeholder="Enter product ID">
+                <button id="searchBtn">Search Product</button>
+            </div>
+            <div id="singleRecord"></div>
+        </section>
+
+        <!-- Add New Record Section -->
+        <section class="section">
+            <h2>➕ Add New Product</h2>
+            <div class="form-row">
+                <div>
+                    <label for="newSku">SKU (Required)*</label>
+                    <input type="text" id="newSku" placeholder="e.g., PROD-001">
+                </div>
+                <div>
+                    <label for="newName">Name (Required)*</label>
+                    <input type="text" id="newName" placeholder="Product name">
+                </div>
+            </div>
+            <div class="form-row">
+                <div>
+                    <label for="newPrice">Price</label>
+                    <input type="number" id="newPrice" placeholder="0.00" step="0.01">
+                </div>
+                <div>
+                    <label for="newCategoryId">Category ID</label>
+                    <input type="number" id="newCategoryId" placeholder="e.g., 1">
+                </div>
+            </div>
+            <div>
+                <label for="newDescription">Description</label>
+                <input type="text" id="newDescription" placeholder="Product description">
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="newAvailability" checked>
+                <label for="newAvailability">Is Available (Required)*</label>
+            </div>
+            <button id="addBtn">Add Product</button>
+            <div id="addResult"></div>
+        </section>
+
+        <!-- Update Record Section -->
+        <section class="section">
+            <h2>✏️ Update Product</h2>
+            <div>
+                <label for="updateId">Product ID to Update (Required)*</label>
+                <input type="number" id="updateId" placeholder="Enter product ID">
+            </div>
+            <div class="form-row">
+                <div>
+                    <label for="updateSku">New SKU</label>
+                    <input type="text" id="updateSku" placeholder="e.g., PROD-001">
+                </div>
+                <div>
+                    <label for="updateName">New Name</label>
+                    <input type="text" id="updateName" placeholder="Product name">
+                </div>
+            </div>
+            <div class="form-row">
+                <div>
+                    <label for="updatePrice">New Price</label>
+                    <input type="number" id="updatePrice" placeholder="0.00" step="0.01">
+                </div>
+                <div>
+                    <label for="updateCategoryId">New Category ID</label>
+                    <input type="number" id="updateCategoryId" placeholder="e.g., 1">
+                </div>
+            </div>
+            <div>
+                <label for="updateDescription">New Description</label>
+                <input type="text" id="updateDescription" placeholder="Product description">
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="updateAvailability">
+                <label for="updateAvailability">Is Available</label>
+            </div>
+            <button id="updateBtn">Update Product</button>
+            <div id="updateResult"></div>
+        </section>
+
+        <!-- Delete Record Section -->
+        <section class="section">
+            <h2>🗑️ Delete Product</h2>
+            <div class="input-group">
+                <input type="number" id="deleteId" placeholder="Enter product ID to delete">
+                <button id="deleteBtn">Delete Product</button>
+            </div>
+            <div id="deleteResult"></div>
+        </section>
+    </div>
+
+    <script>
+        const apiUrl = "https://localhost:7002/api/Products"; 
+
+        document.getElementById("loadAllBtn").addEventListener("click", loadAllRecords);
+        document.getElementById("searchBtn").addEventListener("click", getRecordById);
+        document.getElementById("addBtn").addEventListener("click", addRecord);
+        document.getElementById("updateBtn").addEventListener("click", updateRecord);
+        document.getElementById("deleteBtn").addEventListener("click", deleteRecord);
+
+        // Load all records
+        async function loadAllRecords() {
+            const container = document.getElementById("allRecords");
+            container.innerHTML = '<div class="loading">⏳ Loading products...</div>';
+
+            try {
+                const response = await fetch(apiUrl);
+                
+                if (!response.ok) {
+                    throw new Error(`Server returned ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+
+                if (data.length === 0) {
+                    container.innerHTML = '<div class="error">📭 No products found in the database.</div>';
+                    return;
+                }
+
+                container.innerHTML = data.map(item => `
+                    <div class="record">
+                        <strong>ID:</strong> ${item.id} <br>
+                        <strong>SKU:</strong> ${item.sku || "N/A"} <br>
+                        <strong>Name:</strong> ${item.name || "N/A"} <br>
+                        <strong>Description:</strong> ${item.description || "No description"}<br>
+                        <strong>Price:</strong> $${item.price ? item.price.toFixed(2) : "0.00"}<br>
+                        <strong>Available:</strong> ${item.isAvailable ? "✅ Yes" : "❌ No"}<br>
+                        <strong>Category ID:</strong> ${item.categoryId || "N/A"}
+                    </div>
+                `).join("");
+            } 
+            catch (error) {
+                container.innerHTML = `<div class="error">❌ Error loading products: ${error.message}<br><small>Make sure your API is running at ${apiUrl}</small></div>`;
+                console.error("Load all error:", error);
+            }
+        }
+
+        // Get record by ID
+        async function getRecordById() {
+            const id = document.getElementById("recordId").value.trim();
+            const container = document.getElementById("singleRecord");
+
+            if (id === "" || isNaN(id)) {
+                container.innerHTML = '<div class="error">⚠️ Please enter a valid numeric ID.</div>';
+                return;
+            }
+
+            container.innerHTML = '<div class="loading">⏳ Searching for product...</div>';
+
+            try {
+                const response = await fetch(`${apiUrl}/${id}`);
+                
+                if (response.status === 404) {
+                    container.innerHTML = `<div class="error">❌ No product found with ID: ${id}</div>`;
+                    return;
+                }
+                
+                if (!response.ok) {
+                    throw new Error(`Server returned ${response.status}: ${response.statusText}`);
+                }
+
+                const item = await response.json();
+
+                container.innerHTML = `
+                    <div class="record">
+                        <strong>ID:</strong> ${item.id} <br>
+                        <strong>SKU:</strong> ${item.sku || "N/A"} <br>
+                        <strong>Name:</strong> ${item.name || "N/A"} <br>
+                        <strong>Description:</strong> ${item.description || "No description"}<br>
+                        <strong>Price:</strong> $${item.price ? item.price.toFixed(2) : "0.00"}<br>
+                        <strong>Available:</strong> ${item.isAvailable ? "✅ Yes" : "❌ No"}<br>
+                        <strong>Category ID:</strong> ${item.categoryId || "N/A"}
+                    </div>
+                `;
+            } 
+            catch (error) {
+                container.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+                console.error("Get by ID error:", error);
+            }
+        }
+
+        // Add new record
+        async function addRecord() {
+            const container = document.getElementById("addResult");
+            const sku = document.getElementById("newSku").value.trim();
+            const name = document.getElementById("newName").value.trim();
+            const description = document.getElementById("newDescription").value.trim();
+            const price = document.getElementById("newPrice").value;
+            const categoryId = document.getElementById("newCategoryId").value;
+            const isAvailable = document.getElementById("newAvailability").checked;
+
+            // Validation - SKU and Name are required
+            if (!sku || !name) {
+                container.innerHTML = '<div class="error">⚠️ SKU and Name are required fields!</div>';
+                return;
+            }
+
+            container.innerHTML = '<div class="loading">⏳ Adding product...</div>';
+
+            const newRecord = {
+                sku: sku,
+                name: name,
+                description: description || "",
+                price: price ? parseFloat(price) : 0,
+                isAvailable: isAvailable,
+                categoryId: categoryId ? parseInt(categoryId) : null
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(newRecord)
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Failed to add product (${response.status}): ${errorText}`);
+                }
+
+                const createdRecord = await response.json();
+                
+                container.innerHTML = `
+                    <div class="success">
+                        ✅ Product added successfully!<br>
+                        <strong>ID:</strong> ${createdRecord.id}<br>
+                        <strong>Name:</strong> ${createdRecord.name}
+                    </div>
+                `;
+
+                // Clear the form
+                document.getElementById("newSku").value = '';
+                document.getElementById("newName").value = '';
+                document.getElementById("newDescription").value = '';
+                document.getElementById("newPrice").value = '';
+                document.getElementById("newCategoryId").value = '';
+                document.getElementById("newAvailability").checked = true;
+                
+                // Reload all records
+                setTimeout(() => loadAllRecords(), 500);
+            } 
+            catch (error) {
+                container.innerHTML = `<div class="error">❌ Error adding product: ${error.message}</div>`;
+                console.error("Add record error:", error);
+            }
+        }
+
+        // Update record
+        async function updateRecord() {
+            const container = document.getElementById("updateResult");
+            const id = document.getElementById("updateId").value.trim();
+            const sku = document.getElementById("updateSku").value.trim();
+            const name = document.getElementById("updateName").value.trim();
+            const description = document.getElementById("updateDescription").value.trim();
+            const price = document.getElementById("updatePrice").value;
+            const categoryId = document.getElementById("updateCategoryId").value;
+            const isAvailable = document.getElementById("updateAvailability").checked;
+
+            if (!id || isNaN(id)) {
+                container.innerHTML = '<div class="error">⚠️ Please enter a valid product ID to update.</div>';
+                return;
+            }
+
+            // Build update object with only provided fields
+            const updateData = { id: parseInt(id) };
+            
+            if (sku) updateData.sku = sku;
+            if (name) updateData.name = name;
+            if (description) updateData.description = description;
+            if (price) updateData.price = parseFloat(price);
+            if (categoryId) updateData.categoryId = parseInt(categoryId);
+            
+            // Note: For checkbox, we need to check if user actually wants to update it
+            // Since checkbox always has a value, we'll include it
+            updateData.isAvailable = isAvailable;
+
+            if (Object.keys(updateData).length === 1) {
+                container.innerHTML = '<div class="error">⚠️ Please provide at least one field to update.</div>';
+                return;
+            }
+
+            container.innerHTML = '<div class="loading">⏳ Updating product...</div>';
+
+            try {
+                const response = await fetch(`${apiUrl}/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(updateData)
+                });
+
+                if (response.status === 404) {
+                    container.innerHTML = `<div class="error">❌ Product not found with ID: ${id}</div>`;
+                    return;
+                }
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Failed to update product (${response.status}): ${errorText}`);
+                }
+
+                container.innerHTML = '<div class="success">✅ Product updated successfully!</div>';
+                
+                // Clear the form
+                document.getElementById("updateId").value = '';
+                document.getElementById("updateSku").value = '';
+                document.getElementById("updateName").value = '';
+                document.getElementById("updateDescription").value = '';
+                document.getElementById("updatePrice").value = '';
+                document.getElementById("updateCategoryId").value = '';
+                document.getElementById("updateAvailability").checked = false;
+                
+                // Reload all records
+                setTimeout(() => loadAllRecords(), 500);
+            } 
+            catch (error) {
+                container.innerHTML = `<div class="error">❌ Error updating product: ${error.message}</div>`;
+                console.error("Update record error:", error);
+            }
+        }
+
+        // Delete record
+        async function deleteRecord() {
+            const id = document.getElementById("deleteId").value.trim();
+            const container = document.getElementById("deleteResult");
+
+            if (!id || isNaN(id)) {
+                container.innerHTML = '<div class="error">⚠️ Please enter a valid product ID to delete.</div>';
+                return;
+            }
+
+            if (!confirm(`⚠️ Are you sure you want to delete product with ID ${id}?\n\nThis action cannot be undone!`)) {
+                return;
+            }
+
+            container.innerHTML = '<div class="loading">⏳ Deleting product...</div>';
+
+            try {
+                const response = await fetch(`${apiUrl}/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.status === 404) {
+                    container.innerHTML = `<div class="error">❌ Product not found with ID: ${id}</div>`;
+                    return;
+                }
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Failed to delete product (${response.status}): ${errorText}`);
+                }
+
+                container.innerHTML = `
+                    <div class="success">
+                        ✅ Product deleted successfully!<br>
+                        <strong>Deleted ID:</strong> ${id}
+                    </div>
+                `;
+
+                // Clear the input
+                document.getElementById("deleteId").value = '';
+                
+                // Reload all records
+                setTimeout(() => loadAllRecords(), 500);
+            } 
+            catch (error) {
+                container.innerHTML = `<div class="error">❌ Error deleting product: ${error.message}</div>`;
+                console.error("Delete record error:", error);
+            }
+        }
+    </script>
+</body>
+</html>

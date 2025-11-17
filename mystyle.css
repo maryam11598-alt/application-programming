@@ -1,0 +1,112 @@
+[css]
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif, sans-serif;
+    line-height: 1.6;
+    padding: 20px;
+    background-color: #f4f4f42e;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    background: PINK;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+h1 {
+    text-align: center;
+    color: #6b6a25;
+    margin-bottom: 30px;
+}
+
+.section {
+    margin-bottom: 30px;
+    padding: 20px;
+    border: 1px solid #2ebeb5;
+    border-radius: 8px;
+    background: #ffdf0f50;
+}
+
+h2 {
+    color: #444444;
+    margin-bottom: 15px;
+}
+
+.input-group {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+
+input[type="text"] {
+    padding: 8px 12px;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    font-size: 13px;
+    min-width: 200px;
+}
+
+button {
+    padding: 8px 16px;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+button:hover {
+    background: #0056b3;
+}
+
+.record {
+    background: white;
+    padding: 15px;
+    margin: 10px 0;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.record strong {
+    color: #d624d6;
+}
+
+#allRecords, #singleRecord {
+    margin-top: 15px;
+    min-height: 50px;
+}
+
+.error {
+    color: #dc357b;
+    font-weight: bold;
+}
+
+.success {
+    color: #28a745;
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 15px;
+    }
+    
+    .input-group {
+        flex-direction: column;
+    }
+    
+    input[type="text"] {
+        min-width: auto;
+    }
+}
